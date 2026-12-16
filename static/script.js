@@ -2235,3 +2235,30 @@ async function buildSplitScreen() {
         showMessage('Ошибка при создании сплит-ролика: ' + err.message, true);
     }
 }
+
+let peerAdbFound = false;
+async function syncPeerAdbLink() {
+    const link = document.getElementById('nav-adb-panel-link');
+    if (!link) return;
+    try {
+        const res = await fetch('/api/peer_url');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.url) {
+            link.href = data.url;
+            peerAdbFound = Boolean(data.found);
+        }
+    } catch (e) {}
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => syncPeerAdbLink());
+} else {
+    syncPeerAdbLink();
+}
+const _adbNavEl = document.getElementById('nav-adb-panel-link');
+if (_adbNavEl) {
+    _adbNavEl.addEventListener('mouseenter', () => {
+        if (!peerAdbFound) syncPeerAdbLink();
+    });
+}

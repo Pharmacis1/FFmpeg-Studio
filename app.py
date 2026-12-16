@@ -6,9 +6,11 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 import subprocess
+import socket
 import threading
+import urllib.request
 import webbrowser
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, make_response
 import tkinter as tk
 from tkinter import filedialog
 
@@ -25,6 +27,9 @@ else:
 
 app = Flask(__name__, static_folder=static_folder, template_folder=template_folder)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
+
+ACTIVE_PORT = 5000
+_NO_PROXY_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 from concurrent.futures import ThreadPoolExecutor
 _tk_executor = ThreadPoolExecutor(max_workers=1)
@@ -253,6 +258,40 @@ def api_storage_info():
         return jsonify({"success": True, "used_gb": used_gb, "free_gb": free_gb, "total_gb": total_gb})
     except Exception as e:
         return jsonify({"success": False, "message": str(e)})
+
+def _probe_adb_port():
+    import json
+    for p in range(3000, 3010):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.12)
+                if s.connect_ex(('127.0.0.1', p)) != 0:
+                    continue
+            req = urllib.request.Request(f"http://127.0.0.1:{p}/api/health", method="GET")
+            with _NO_PROXY_OPENER.open(req, timeout=0.35) as resp:
+                if resp.status == 200:
+                    data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                    if isinstance(data, dict) and data.get("app") == "bk-adb-panel":
+                        return p
+        except Exception:
+            continue
+    return None
+
+@app.route('/api/health', methods=['GET', 'OPTIONS'])
+def api_health():
+    resp = make_response(jsonify({"ok": True, "app": "bk-ffmpeg-studio", "port": ACTIVE_PORT}))
+    resp.headers['Access-Control-Allow-Origin'] = '*'
+    resp.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
+    return resp
+
+@app.route('/api/peer_url', methods=['GET'])
+def api_peer_url():
+    p = _probe_adb_port()
+    return jsonify({
+        "found": p is not None,
+        "port": p or 3000,
+        "url": f"http://localhost:{p or 3000}"
+    })
 
 @app.route('/api/browse_input', methods=['GET'])
 def browse_input():
@@ -1237,14 +1276,26 @@ def build_split_screen():
         "message": f"Сплит-ролик «{out_name}» ({canvas_w}×{canvas_h}, {duration}с) успешно создан!"
     })
 
+def _is_port_free(p):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.15)
+        if s.connect_ex(('127.0.0.1', p)) == 0:
+            return False
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sb:
+            sb.bind(('0.0.0.0', p))
+        return True
+    except OSError:
+        return False
+
 def run_app():
-    import socket
+    global ACTIVE_PORT
     port = 5000
     for p in range(5000, 5010):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            if s.connect_ex(('127.0.0.1', p)) != 0:
-                port = p
-                break
+        if _is_port_free(p):
+            port = p
+            break
+    ACTIVE_PORT = port
     print(f"Starting FFmpeg Studio on http://127.0.0.1:{port}")
     app.run(host='0.0.0.0', port=port, threaded=True)
 
