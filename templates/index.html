@@ -3,210 +3,617 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FFmpeg Studio</title>
+    <title>Редактор медиа — Addreality Signage</title>
+    <link rel="icon" type="image/png" href="/static/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        .global-file-item {
-            position: relative;
-            background-color: rgba(255, 255, 255, 0.05);
-            padding: 8px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 2px solid transparent;
-            width: 120px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .global-file-item.selected {
-            border-color: #3b82f6;
-            background-color: rgba(59, 130, 246, 0.1);
-        }
-        .global-file-item:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        .global-file-item.selected:hover {
-            background-color: rgba(59, 130, 246, 0.2);
-        }
-        .remove-file-btn {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #ef4444;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 12px;
-            line-height: 1;
-            cursor: pointer;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .remove-file-btn:hover {
-            background: #dc2626;
-        }
-        .global-file-video {
-            width: 100%;
-            height: 60px;
-            background: #000;
-            border-radius: 4px;
-            object-fit: cover;
-            pointer-events: none;
-        }
-        .global-file-name {
-            margin-top: 6px;
-            font-size: 11px;
-            color: #cbd5e1;
-            text-align: center;
-            word-break: break-all;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            pointer-events: none;
-        }
-    </style>
 </head>
 <body>
-    <div class="background-anim"></div>
-    
-    <div class="container glass">
-        <header style="position: relative;">
-            <h1>FFmpeg <span>Studio</span></h1>
-            <p>Мощный инструмент для работы с медиафайлами</p>
-            <button class="btn-secondary" style="position: absolute; top: 0; right: 0; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);" onclick="shutdownApp()">Выход</button>
-        </header>
+    <div class="app-shell">
+        <!-- SLIM DARK NAVIGATION RAIL -->
+        <aside class="nav-rail" aria-label="Боковая панель">
+            <div class="rail-top">
+                <a href="#" aria-label="BK Tools — Редактор медиа" class="brand-mark">
+                    <img src="/static/icon.png" alt="BK Tools" width="24" height="24" class="brand-crown-img">
+                </a>
 
-        <!-- Global Input Block -->
-        <div id="global-input-section" style="margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h2 style="margin: 0;">Исходные медиафайлы</h2>
-                <button class="btn-secondary" onclick="addGlobalInputs()">+ Добавить файлы</button>
+                <nav aria-label="Основная навигация" class="rail-nav">
+                    <a href="http://localhost:3000" title="Управление панелями по ADB" aria-label="Управление панелями по ADB" class="rail-link">
+                        <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </a>
+                    <a href="#" title="Редактор медиа" aria-label="Редактор медиа" aria-current="page" class="rail-link active">
+                        <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                            <path d="M7 20h10"></path>
+                            <polygon points="10 8.5 15.5 11 10 13.5 10 8.5" fill="currentColor" stroke="none"></polygon>
+                        </svg>
+                    </a>
+                </nav>
             </div>
-            
-            <div id="global-files-grid" style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px;">
-                <!-- Добавленные файлы будут здесь -->
-            </div>
-            <p id="global-empty-text" style="color: #94a3b8; font-size: 14px; text-align: center; margin-top: 15px;">
-                Нет добавленных файлов. Нажмите "+ Добавить файлы", чтобы начать.
-            </p>
-        </div>
+        </aside>
 
-        <nav class="tabs">
-            <button class="tab-btn active" data-target="convert">Конвертация</button>
-            <button class="tab-btn" data-target="split">Сплит (Видеостена)</button>
-            <button class="tab-btn" data-target="multi">Мульти-плеер</button>
-        </nav>
+        <!-- MAIN WORKSPACE -->
+        <div class="workspace">
+            <!-- TOP BAR -->
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <div class="topbar-title-group">
+                        <div class="topbar-icon-box">
+                            <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="M7 4v16"></path>
+                                <path d="M17 4v16"></path>
+                                <path d="M2 12h20"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="topbar-title">Редактор медиа</h1>
+                            <p class="topbar-subtitle">Подготовка, нарезка, конвертация и сборка контента для экранов</p>
+                        </div>
+                    </div>
 
-        <div class="tab-content active" id="convert">
-            <h2>Конвертация и сжатие выбранных видео</h2>
-            <div class="form-group">
-                <label>Куда сохранить (выберите папку):</label>
-                <div class="file-input-group">
-                    <input type="text" id="conv-output" readonly placeholder="Выберите папку...">
-                    <button class="btn-secondary" onclick="browseOutputDir('conv-output')">Обзор</button>
+                    <div class="topbar-actions">
+                        <button type="button" class="btn btn-secondary btn-uppercase" onclick="pasteFromClipboard()">
+                            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+                            </svg>
+                            <span>Вставить (Ctrl+V)</span>
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-uppercase" onclick="addGlobalInputs()">
+                            <svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Добавить файлы</span>
+                        </button>
+
+                        <input type="file" id="browser-file-input" multiple accept="video/*,image/*,.mp4,.mov,.avi,.mkv,.webm,.flv,.jpg,.jpeg,.png,.webp,.bmp" style="display: none;" onchange="handleBrowserFileUpload(this)">
+                    </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label>Качество (CRF): <span id="crf-val">23</span> (меньше - лучше)</label>
-                <input type="range" id="conv-quality" min="0" max="51" value="23" oninput="document.getElementById('crf-val').innerText=this.value">
-            </div>
-            
-            <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
-                <input type="checkbox" id="conv-remove-audio" style="width: 20px; height: 20px;">
-                <label for="conv-remove-audio" style="margin-bottom: 0;">Удалить аудио (без звука)</label>
-            </div>
-            
-            <div class="form-group">
-                <label>Частота кадров (FPS):</label>
-                <select id="conv-fps">
-                    <option value="">Без изменений</option>
-                    <option value="24">24</option>
-                    <option value="25">25</option>
-                    <option value="30">30</option>
-                    <option value="50">50</option>
-                    <option value="60">60</option>
-                </select>
-            </div>
+            </header>
 
-            <div class="form-group">
-                <label>Масштаб (Разрешение):</label>
-                <select id="conv-scale">
-                    <option value="">Без изменений</option>
-                    <option value="1920:1080">1920x1080 (Горизонтальное)</option>
-                    <option value="1080:1920">1080x1920 (Вертикальное)</option>
-                </select>
-            </div>
+            <!-- CONTENT -->
+            <main class="workspace-content">
+                <!-- GLOBAL INPUT MEDIA GRID -->
+                <section id="global-input-section" class="card">
+                    <div class="section-header">
+                        <div class="section-title-wrap">
+                            <h2 class="section-title">Исходные медиафайлы</h2>
+                            <span id="global-files-count" class="pill pill-muted">0 файлов</span>
+                        </div>
+                        <span id="storage-info-badge" class="pill pill-active">Хранилище: ...</span>
+                    </div>
 
-            <button class="btn-primary" onclick="startProcess('convert')">Запустить</button>
-        </div>
+                    <div id="global-files-grid" class="global-files-grid"></div>
 
-        <div class="tab-content" id="split">
-            <h2>Нарезка выбранных видео по горизонтали</h2>
-            <div class="form-group">
-                <label>Папка для сохранения частей:</label>
-                <div class="file-input-group">
-                    <input type="text" id="split-output" readonly placeholder="Выберите папку...">
-                    <button class="btn-secondary" onclick="browseOutputDir('split-output')">Обзор</button>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Количество частей (для каждого файла):</label>
-                <input type="number" id="split-parts" value="4" min="2" max="10" onchange="generateSplitPreview()">
-            </div>
+                    <div id="global-empty-text" class="global-empty-dropzone" onclick="addGlobalInputs()">
+                        Нет добавленных файлов. Нажмите «Добавить файлы», вставьте картинку (Ctrl+V) или перетащите файлы сюда мышкой.
+                    </div>
+                </section>
 
-            <div id="split-preview-section" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
-                <h3>Предпросмотр нарезки</h3>
-                <div style="text-align: center; margin-bottom: 15px;">
-                    <button class="btn-primary" onclick="playSplitVideos()">▶ Воспроизвести все</button>
-                    <button class="btn-secondary" onclick="pauseSplitVideos()">⏸ Пауза</button>
-                    <button class="btn-secondary" onclick="stopSplitVideos()">⏹ Стоп</button>
-                </div>
-                <div id="split-videos-wrapper" style="display: flex; flex-direction: column; gap: 30px;">
-                    <!-- Динамически добавляемые группы видео -->
-                </div>
-            </div>
+                <!-- WORKFLOW TABS CARD -->
+                <section class="card">
+                    <nav class="tabs" role="tablist" aria-label="Инструменты редактора">
+                        <button type="button" class="tab-btn active" data-target="convert">Конвертация</button>
+                        <button type="button" class="tab-btn" data-target="split">Сплит (Видеостена)</button>
+                        <button type="button" class="tab-btn" data-target="crop_images">Нарезка медиа</button>
+                        <button type="button" class="tab-btn" data-target="builder">Сборка роликов</button>
+                        <button type="button" class="tab-btn" data-target="multi">Мульти-плеер</button>
+                    </nav>
 
-            <button class="btn-primary" style="margin-top: 15px;" onclick="startProcess('split')">Разрезать</button>
-        </div>
+                    <!-- TAB 1: CONVERT -->
+                    <div class="tab-content active" id="convert">
+                        <div class="section-header">
+                            <h3 class="section-title">Конвертация и сжатие выбранных видео</h3>
+                            <span id="quality-mode-badge" class="pill pill-active">Высокое качество (Рекомендуется)</span>
+                        </div>
 
-        <div class="tab-content" id="multi">
-            <h2>Синхронный просмотр выбранных файлов</h2>
-            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 15px;">
-                Здесь отображаются только те файлы, которые вы <b>выделили</b> в блоке "Исходные медиафайлы".
-            </p>
-            
-            <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <label style="margin: 0;">Расположение:</label>
-                    <select id="multi-layout" onchange="updateMultiLayout()" style="margin: 0; width: auto;">
-                        <option value="row">В один ряд</option>
-                        <option value="grid">Сетка</option>
-                    </select>
-                </div>
-                <div style="display: flex; gap: 10px;">
-                    <button class="btn-primary" onclick="playAllVideos()">▶ Воспроизвести все</button>
-                    <button class="btn-secondary" onclick="pauseAllVideos()">⏸ Пауза</button>
-                    <button class="btn-secondary" onclick="stopAllVideos()">⏹ Стоп</button>
-                </div>
-            </div>
+                        <div class="subpanel">
+                            <div class="quality-header-row">
+                                <label for="conv-quality" class="quality-title">
+                                    Качество видео: <span id="quality-percent-val">85%</span>
+                                </label>
+                                <span id="quality-desc-text" class="quality-desc">Сжимает исходный файл на ~20–30% без видимой потери чёткости.</span>
+                            </div>
 
-            <div class="multi-video-container" id="multi-video-container" style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center;">
-                <!-- Динамически добавляемые видео для мультиплеера -->
-            </div>
+                            <input type="range" id="conv-quality" min="30" max="100" value="85" step="5" oninput="updateQualityDescription(this.value)">
+
+                            <div class="grid-4">
+                                <button type="button" class="quality-preset-btn" data-val="100" onclick="setQualityPreset(100)">100% (Макс)</button>
+                                <button type="button" class="quality-preset-btn active" data-val="85" onclick="setQualityPreset(85)">85% (Высокое)</button>
+                                <button type="button" class="quality-preset-btn" data-val="70" onclick="setQualityPreset(70)">70% (Среднее)</button>
+                                <button type="button" class="quality-preset-btn" data-val="50" onclick="setQualityPreset(50)">50% (Сильное)</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="align-items: end;">
+                            <div class="field-group">
+                                <label for="conv-fps" class="field-label">Частота кадров (FPS)</label>
+                                <select id="conv-fps" class="select">
+                                    <option value="">Без изменений</option>
+                                    <option value="24">24 fps</option>
+                                    <option value="25">25 fps</option>
+                                    <option value="30">30 fps</option>
+                                    <option value="50">50 fps</option>
+                                    <option value="60">60 fps</option>
+                                </select>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="conv-scale" class="field-label">Масштаб (Разрешение)</label>
+                                <select id="conv-scale" class="select">
+                                    <option value="">Без изменений</option>
+                                    <option value="1920:1080">1920×1080 (Горизонтальное)</option>
+                                    <option value="1080:1920">1080×1920 (Вертикальное)</option>
+                                </select>
+                            </div>
+
+                            <label class="checkbox-label" style="padding: 8px 0;">
+                                <input type="checkbox" id="conv-remove-audio" class="checkbox">
+                                <span>Удалить аудио (без звука)</span>
+                            </label>
+                        </div>
+
+                        <div class="action-footer-end">
+                            <button type="button" class="btn btn-primary" onclick="startProcess('convert')">
+                                <svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                    <polyline points="7 3 7 8 15 8"></polyline>
+                                </svg>
+                                <span>Сохранить и конвертировать</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: SPLIT -->
+                    <div class="tab-content" id="split">
+                        <h3 id="split-tab-title" class="section-title">Нарезка выбранных видео на колонки (слева направо)</h3>
+
+                        <div class="subpanel">
+                            <div class="grid-2">
+                                <div class="field-group">
+                                    <label for="split-direction" class="field-label">Направление нарезки</label>
+                                    <select id="split-direction" class="select" onchange="updateSplitDirectionUI(); generateSplitPreview();">
+                                        <option value="columns">На колонки в ряд (слева направо)</option>
+                                        <option value="rows">На полосы в столбик (сверху вниз)</option>
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="split-parts" class="field-label">Количество частей (для каждого файла)</label>
+                                    <input type="number" id="split-parts" class="input tabular-nums" value="2" min="2" max="10" onchange="generateSplitPreview()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="split-preview-section" class="split-preview-section" style="display: none;">
+                            <div class="section-header">
+                                <h4 class="section-title" style="font-size: 15px;">Предпросмотр нарезки</h4>
+                                <div class="topbar-actions">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="playSplitVideos()">Воспроизвести все</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="pauseSplitVideos()">Пауза</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="stopSplitVideos()">Стоп</button>
+                                </div>
+                            </div>
+                            <div id="split-videos-wrapper" class="split-videos-wrapper"></div>
+                        </div>
+
+                        <div class="action-footer-end">
+                            <button type="button" class="btn btn-primary" onclick="startProcess('split')">Сохранить нарезку</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: CROP -->
+                    <div class="tab-content" id="crop_images">
+                        <div class="section-header">
+                            <div>
+                                <h3 class="section-title">Умная нарезка медиа (Фото и Видео)</h3>
+                                <p class="section-desc">Кликните по холсту, чтобы поставить линию разреза, или выберите готовый пресет деления</p>
+                            </div>
+                            <div class="segmented-sub">
+                                <button type="button" id="crop-mode-interactive-btn" class="submode-btn active" onclick="switchCropSubMode('interactive')">Интерактивно (линии)</button>
+                                <button type="button" id="crop-mode-batch-btn" class="submode-btn" onclick="switchCropSubMode('batch')">По частям (сетка / N частей)</button>
+                            </div>
+                        </div>
+
+                        <!-- INTERACTIVE MODE -->
+                        <div id="crop-interactive-view">
+                            <div id="crop-no-file-text" class="crop-empty-hint">
+                                Пожалуйста, выделите медиафайл (фото или видео) в блоке <b>«Исходные медиафайлы»</b> выше.
+                            </div>
+
+                            <div id="crop-editor-wrapper" style="display: none; flex-direction: column; gap: 16px;">
+                                <div class="subpanel">
+                                    <div class="crop-toolbar-row">
+                                        <div class="crop-tool-group">
+                                            <span class="crop-tool-label">Ставить кликом:</span>
+                                            <button type="button" id="crop-tool-horiz" class="btn-axis horiz active" onclick="setCropActiveLineType('horizontal')">Горизонтальная (Y)</button>
+                                            <button type="button" id="crop-tool-vert" class="btn-axis vert" onclick="setCropActiveLineType('vertical')">Вертикальная (X)</button>
+                                        </div>
+
+                                        <div class="crop-tool-group">
+                                            <span class="crop-tool-label">Пресеты:</span>
+                                            <button type="button" class="btn-preset" onclick="setCropPresetParts(2)">2 части</button>
+                                            <button type="button" class="btn-preset" onclick="setCropPresetParts(3)">3 части</button>
+                                            <button type="button" class="btn-preset" onclick="setCropPresetParts(4)">4 части</button>
+                                            <button type="button" class="btn-preset" onclick="setCropPresetGrid(2, 2)" title="Сетка: 2 колонки × 2 строки">Сетка 2×2</button>
+                                            <button type="button" class="btn-preset" onclick="promptCropParts()">N...</button>
+                                            <button type="button" class="btn-auto-detect" onclick="detectImageDividersAuto()" title="Автоматически найти одноцветные разделители">Найти разделители</button>
+                                            <button type="button" class="btn-clear-soft" onclick="clearCropLines()" title="Очистить все линии">Очистить</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="crop-meta-row">
+                                        <div class="crop-preview-info">
+                                            <span>Предпросмотр:</span>
+                                            <select id="crop-file-select" class="select select-sm" style="display: none; max-width: 220px;" onchange="onCropFileSelectChange(this.value)"></select>
+                                            <span id="crop-filename" class="crop-filename">-</span>
+                                            <span id="crop-dimensions" class="crop-dims-badge">-</span>
+                                        </div>
+
+                                        <div class="crop-tool-group">
+                                            <div class="pixel-pill-group y-axis">
+                                                <span class="pixel-pill-label">Y (px):</span>
+                                                <input type="text" id="crop-pixel-input-y" class="pixel-pill-input" placeholder="напр: 330, 559" onkeydown="if(event.key==='Enter') applyPixelInput('y')">
+                                                <button type="button" class="pixel-pill-ok" onclick="applyPixelInput('y')">ОК</button>
+                                            </div>
+
+                                            <div class="pixel-pill-group x-axis">
+                                                <span class="pixel-pill-label">X (px):</span>
+                                                <input type="text" id="crop-pixel-input-x" class="pixel-pill-input" placeholder="напр: 540" onkeydown="if(event.key==='Enter') applyPixelInput('x')">
+                                                <button type="button" class="pixel-pill-ok" onclick="applyPixelInput('x')">ОК</button>
+                                            </div>
+
+                                            <span id="crop-summary-badge" class="pill pill-info">1 часть (целиком)</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Interactive Canvas Stage -->
+                                <div id="crop-stage-container" class="crop-stage-container">
+                                    <div id="crop-stage">
+                                        <img id="crop-img" src="" alt="Crop image">
+                                        <video id="crop-video" controls playsinline></video>
+                                        <div id="crop-overlay"></div>
+                                    </div>
+                                    <span class="crop-stage-hint">Нажмите на холст, чтобы добавить линию разреза, или потяните маркер с координатой</span>
+                                </div>
+
+                                <!-- Save Options Footer -->
+                                <div class="subpanel">
+                                    <div class="action-footer-between" style="border-top: none; padding-top: 0;">
+                                        <div class="crop-tool-group" style="gap: 12px;">
+                                            <label id="crop-batch-label" class="crop-batch-pill" style="display: none;">
+                                                <input type="checkbox" id="crop-batch-apply-all" class="checkbox" checked onchange="updateCropSaveBtnText()">
+                                                <span>Применить ко всем выбранным (<span id="crop-batch-count">1</span> шт.)</span>
+                                            </label>
+
+                                            <div class="crop-option-inline">
+                                                <span>Сохранение:</span>
+                                                <select id="crop-subfolder-mode" class="select select-sm">
+                                                    <option value="single" selected>Все в одну общую папку</option>
+                                                    <option value="batch_subfolder">В подпапку (нарезка_медиа/)</option>
+                                                    <option value="separate">Для каждого файла своя папка</option>
+                                                </select>
+                                            </div>
+
+                                            <div id="crop-format-container" class="crop-option-inline">
+                                                <span>Формат:</span>
+                                                <select id="crop-save-format" class="select select-sm">
+                                                    <option value="keep">Исходный (как в файле)</option>
+                                                    <option value="png">PNG (для фото)</option>
+                                                    <option value="jpg">JPG (для фото)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" id="crop-save-btn" class="btn btn-primary" onclick="executeInteractiveCrop()">Разрезать и сохранить</button>
+                                    </div>
+                                </div>
+
+                                <!-- Results Gallery -->
+                                <div id="crop-results-container" class="crop-results-container" style="display: none;">
+                                    <div class="section-header">
+                                        <h4 class="section-title" style="font-size: 15px;">
+                                            Успешно нарезано (<span id="crop-results-count">0</span> шт.)
+                                        </h4>
+                                        <button type="button" id="crop-open-folder-btn" class="btn btn-secondary btn-sm" onclick="openCropOutputFolder()">Открыть папку с файлами</button>
+                                    </div>
+                                    <div id="crop-results-gallery" class="crop-results-gallery"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BATCH MODE -->
+                        <div id="crop-batch-view" style="display: none; flex-direction: column; gap: 16px;">
+                            <p class="section-desc">Быстрое деление всех выделенных файлов на равное число частей или сетку.</p>
+
+                            <div class="subpanel">
+                                <div class="grid-2">
+                                    <div class="field-group">
+                                        <label for="batch-crop-mode" class="field-label">Режим деления</label>
+                                        <select id="batch-crop-mode" class="select" onchange="updateBatchCropUI()">
+                                            <option value="columns">На колонки (по вертикали: слева направо)</option>
+                                            <option value="rows">На полосы (по горизонтали: сверху вниз)</option>
+                                            <option value="grid">Сетка (Колонки × Строки)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field-group" id="batch-parts-group">
+                                        <label for="batch-crop-parts" class="field-label">Количество частей</label>
+                                        <input type="number" id="batch-crop-parts" class="input tabular-nums" value="4" min="2" max="50">
+                                    </div>
+
+                                    <div class="field-group" id="batch-grid-group" style="display: none;">
+                                        <label class="field-label">Сетка (Колонки × Строки)</label>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="number" id="batch-grid-cols" class="input tabular-nums" value="2" min="1" max="10">
+                                            <span>×</span>
+                                            <input type="number" id="batch-grid-rows" class="input tabular-nums" value="2" min="1" max="10">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-footer-between">
+                                    <div class="crop-option-inline">
+                                        <span>Сохранение:</span>
+                                        <select id="batch-crop-subfolder-mode" class="select select-sm">
+                                            <option value="single" selected>Все в одну общую папку</option>
+                                            <option value="batch_subfolder">В подпапку (нарезка_медиа/)</option>
+                                            <option value="separate">Для каждого файла своя папка</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="button" class="btn btn-primary" onclick="executeBatchCrop()">Разрезать все файлы</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: BUILDER -->
+                    <div class="tab-content" id="builder">
+                        <div class="section-header">
+                            <div class="builder-title-wrap">
+                                <div class="section-title-wrap">
+                                    <h3 class="section-title">Сборка и компоновка роликов</h3>
+                                    <button type="button" id="builder-help-btn" class="help-circle-btn" aria-label="Справка о режиме сборки" onclick="toggleBuilderHelp(event)">?</button>
+                                </div>
+                                <p class="section-desc">Бесшовное чередование видео и статики без чёрных вспышек или сплит-экран в одном кадре</p>
+                                <div id="builder-help-popover" class="builder-help-popover" hidden>
+                                    <b>Решение проблемы чёрных вспышек на экранах:</b> при смене файлов плеер на панели кратковременно гаснет. Этот режим объединяет видео и статичные слайды в единый непрерывный ролик с общим разрешением и FPS.
+                                </div>
+                            </div>
+
+                            <div class="segmented-sub">
+                                <button type="button" id="builder-submode-seamless-btn" class="submode-btn active" onclick="setBuilderSubMode('seamless')">Бесшовное чередование</button>
+                                <button type="button" id="builder-submode-split-btn" class="submode-btn" onclick="setBuilderSubMode('split')">Сплит-экран (Видео + Статика)</button>
+                            </div>
+                        </div>
+
+                        <!-- SUBMODE 1: SEAMLESS CONCAT -->
+                        <div id="builder-seamless-view" style="display: flex; flex-direction: column; gap: 16px;">
+                            <div id="builder-empty-hint" class="crop-empty-hint" style="display: none;">
+                                Пожалуйста, выделите медиафайлы (ролик и картинку) в блоке <b>«Исходные медиафайлы»</b> выше.
+                            </div>
+
+                            <div id="builder-queue-container" class="subpanel">
+                                <div class="section-header">
+                                    <div class="section-title-wrap">
+                                        <span class="field-label" style="font-size: 13px; font-weight: 600;">Очередь воспроизведения в цикле</span>
+                                        <span id="builder-queue-count" class="pill pill-muted">0 элементов</span>
+                                    </div>
+                                    <div class="crop-option-inline">
+                                        <label for="builder-all-img-dur">Длительность для всех фото:</label>
+                                        <input type="number" id="builder-all-img-dur" class="input input-sm queue-dur-input" value="5" min="1" max="120" onchange="applyAllImageDurations(this.value)">
+                                        <span>сек</span>
+                                    </div>
+                                </div>
+
+                                <div id="builder-queue-list" class="queue-list"></div>
+                            </div>
+
+                            <div class="subpanel">
+                                <div class="grid-3">
+                                    <div class="field-group">
+                                        <label for="builder-loop-count" class="field-label">Повторов цикла в ролике</label>
+                                        <select id="builder-loop-count" class="select" onchange="updateBuilderSummary()">
+                                            <option value="1">1 раз (без повторов)</option>
+                                            <option value="2">2 раза подряд</option>
+                                            <option value="3">3 раза подряд</option>
+                                            <option value="4" selected>4 раза подряд</option>
+                                            <option value="5">5 раз подряд</option>
+                                            <option value="6">6 раз подряд</option>
+                                            <option value="10">10 раз подряд</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="builder-canvas-res" class="field-label">Разрешение холста</label>
+                                        <select id="builder-canvas-res" class="select">
+                                            <option value="auto" selected>По первому видео (Авто)</option>
+                                            <option value="1920:1080">1920×1080 (FullHD Горизонтальное)</option>
+                                            <option value="1080:1920">1080×1920 (FullHD Вертикальное)</option>
+                                            <option value="3840:1080">3840×1080 (Видеостена 2 экрана)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="builder-fps" class="field-label">Частота кадров (FPS)</label>
+                                        <select id="builder-fps" class="select">
+                                            <option value="25">25 fps</option>
+                                            <option value="30" selected>30 fps</option>
+                                            <option value="50">50 fps</option>
+                                            <option value="60">60 fps</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="action-footer-between">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="builder-remove-audio" class="checkbox" checked>
+                                        <span>Без звука (рекомендуется для экранов)</span>
+                                    </label>
+
+                                    <div class="topbar-actions">
+                                        <span id="builder-calc-summary" class="pill pill-active">Итоговая длительность: ~0 сек</span>
+                                        <button type="button" class="btn btn-primary" onclick="buildSeamlessConcat()">Склеить в единый ролик без вспышек</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUBMODE 2: SPLIT SCREEN -->
+                        <div id="builder-split-view" style="display: none; flex-direction: column; gap: 16px;">
+                            <div class="callout-violet">
+                                <svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px;" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                    <line x1="12" y1="3" x2="12" y2="21"></line>
+                                </svg>
+                                <span><b>Комбинирование в одном кадре:</b> объединяет видеоролик и статичную картинку в заданном макете (например, FullHD 1920×1080), где на одной половине проигрывается ролик, а на второй закреплена статика.</span>
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="subpanel">
+                                    <div class="field-group">
+                                        <label for="split-screen-canvas" class="field-label">Шаблон холста (итоговое разрешение)</label>
+                                        <select id="split-screen-canvas" class="select" onchange="updateSplitScreenPreview()">
+                                            <option value="1920:1080" selected>1920×1080 (FullHD Горизонтальный)</option>
+                                            <option value="1080:1920">1080×1920 (FullHD Вертикальный)</option>
+                                            <option value="3840:1080">3840×1080 (Видеостена 2 экрана)</option>
+                                            <option value="custom">Свой размер...</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="split-screen-custom-dim" style="display: none; gap: 8px; align-items: center;">
+                                        <input type="number" id="split-screen-custom-w" class="input tabular-nums" value="1920" placeholder="Ширина" onchange="updateSplitScreenPreview()">
+                                        <span>×</span>
+                                        <input type="number" id="split-screen-custom-h" class="input tabular-nums" value="1080" placeholder="Высота" onchange="updateSplitScreenPreview()">
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="split-screen-layout" class="field-label">Расположение зон</label>
+                                        <select id="split-screen-layout" class="select" onchange="updateSplitScreenPreview()">
+                                            <option value="horizontal_50_50">50/50 Горизонтально: Слева Зона 1 | Справа Зона 2</option>
+                                            <option value="horizontal_swap">50/50 Горизонтально: Слева Зона 2 | Справа Зона 1</option>
+                                            <option value="vertical_50_50">50/50 Вертикально: Сверху Зона 1 | Снизу Зона 2</option>
+                                            <option value="vertical_swap">50/50 Вертикально: Сверху Зона 2 | Снизу Зона 1</option>
+                                            <option value="horizontal_60_40">60% / 40%: Зона 1 шире (60%)</option>
+                                            <option value="horizontal_40_60">40% / 60%: Зона 2 шире (60%)</option>
+                                            <option value="vertical_60_40">60% / 40%: Зона 1 выше (60%)</option>
+                                            <option value="vertical_40_60">40% / 60%: Зона 2 выше (60%)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="split-screen-slot1" class="field-label">Зона 1 (например, Ролик)</label>
+                                        <select id="split-screen-slot1" class="select" onchange="updateSplitScreenPreview()"></select>
+                                    </div>
+
+                                    <div class="field-group">
+                                        <label for="split-screen-slot2" class="field-label">Зона 2 (например, Статика)</label>
+                                        <select id="split-screen-slot2" class="select" onchange="updateSplitScreenPreview()"></select>
+                                    </div>
+
+                                    <div class="grid-2" style="gap: 10px;">
+                                        <div class="field-group">
+                                            <label for="split-screen-duration-mode" class="field-label">Длительность</label>
+                                            <select id="split-screen-duration-mode" class="select" onchange="updateSplitDurationUI()">
+                                                <option value="video_dur" selected>По видео</option>
+                                                <option value="custom">Указать сек...</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="field-group" id="split-screen-custom-sec-group" style="display: none;">
+                                            <label for="split-screen-custom-sec" class="field-label">Секунд</label>
+                                            <input type="number" id="split-screen-custom-sec" class="input tabular-nums" value="10" min="1" max="600">
+                                        </div>
+
+                                        <div class="field-group">
+                                            <label for="split-screen-fit" class="field-label">Масштаб в зоне</label>
+                                            <select id="split-screen-fit" class="select">
+                                                <option value="cover" selected>Cover (без полей)</option>
+                                                <option value="contain">Contain (с полями)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Split Preview Box -->
+                                <div class="split-screen-preview-stage">
+                                    <span class="crop-tool-label">Предпросмотр раскладки холста</span>
+                                    <div id="split-screen-preview-box">
+                                        <div id="split-preview-zone1">
+                                            <span class="split-zone-title">Зона 1</span>
+                                            <span id="split-preview-zone1-label" class="split-zone-file">-</span>
+                                        </div>
+                                        <div id="split-preview-zone2">
+                                            <span class="split-zone-title">Зона 2</span>
+                                            <span id="split-preview-zone2-label" class="split-zone-file">-</span>
+                                        </div>
+                                    </div>
+                                    <span id="split-screen-preview-dim-label" class="mono" style="color: var(--on-surface-variant);">1920 × 1080 px</span>
+                                </div>
+                            </div>
+
+                            <div class="action-footer-end">
+                                <button type="button" class="btn btn-primary" onclick="buildSplitScreen()">Собрать сплит-ролик</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: MULTI-PLAYER -->
+                    <div class="tab-content" id="multi">
+                        <div class="section-header">
+                            <div>
+                                <h3 class="section-title">Синхронный просмотр выбранных файлов</h3>
+                                <p class="section-desc">Отображаются файлы, выделенные в блоке «Исходные медиафайлы» для проверки синхронного запуска на экранах</p>
+                            </div>
+                            <span id="multi-sync-badge" class="pill pill-active">Синхронизация: 00:00 / 00:00</span>
+                        </div>
+
+                        <div class="multi-toolbar">
+                            <div class="crop-option-inline">
+                                <label for="multi-layout" class="field-label">Расположение:</label>
+                                <select id="multi-layout" class="select select-sm" onchange="updateMultiLayout()">
+                                    <option value="grid" selected>Сетка 2×2</option>
+                                    <option value="row">В один ряд</option>
+                                </select>
+                            </div>
+
+                            <div class="topbar-actions">
+                                <button type="button" class="btn btn-primary" onclick="playAllVideos()">
+                                    <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                                    </svg>
+                                    <span>Воспроизвести все</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="pauseAllVideos()">Пауза</button>
+                                <button type="button" class="btn btn-secondary" onclick="stopAllVideos()">Стоп</button>
+                            </div>
+                        </div>
+
+                        <div id="multi-video-container" class="multi-video-container layout-grid"></div>
+                    </div>
+                </section>
+            </main>
         </div>
 
         <div id="loader" class="loader-container" style="display: none;">
-            <div class="spinner"></div>
-            <p>Выполняется обработка, пожалуйста, подождите...</p>
+            <div class="loader-card">
+                <div class="spinner"></div>
+                <p>Выполняется обработка, пожалуйста, подождите...</p>
+            </div>
         </div>
-        
+
         <div id="result-message" class="message" style="display: none;"></div>
     </div>
 
